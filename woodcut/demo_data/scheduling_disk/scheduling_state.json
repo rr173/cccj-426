@@ -1,0 +1,225 @@
+{
+ "version": 1,
+ "seq_counter": 4,
+ "orders": {
+  "O1": {
+   "order_id": "O1",
+   "run_id": "SUN",
+   "quantity": 5,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 2,
+   "cells_needed": 4,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 1,
+   "status": "fulfilled",
+   "released_reason": null,
+   "plan": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5
+   },
+   "fulfillment": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5,
+    "order_id": "O1",
+    "request": {
+     "order_id": "O1",
+     "batch_id": "R1",
+     "press_id": "M1",
+     "shift": 1,
+     "start_cell": 1
+    }
+   }
+  },
+  "O2": {
+   "order_id": "O2",
+   "run_id": "SUN",
+   "quantity": 5,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 2,
+   "cells_needed": 4,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 2,
+   "status": "released",
+   "released_reason": "纸批 R1 报废后无法保全排产",
+   "plan": null,
+   "fulfillment": null
+  },
+  "O3": {
+   "order_id": "O3",
+   "run_id": "SUN",
+   "quantity": 50,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 2,
+   "cells_needed": 4,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 3,
+   "status": "released",
+   "released_reason": "确认时无法与全部现有待领料订单同时排下",
+   "plan": null,
+   "fulfillment": null
+  },
+  "O4": {
+   "order_id": "O4",
+   "run_id": "SUN",
+   "quantity": 12,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 2,
+   "cells_needed": 6,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 4,
+   "status": "released",
+   "released_reason": "纸批 R2 报废后无法保全排产",
+   "plan": null,
+   "fulfillment": null
+  }
+ },
+ "batches": {
+  "R1": {
+   "batch_id": "R1",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 0,
+   "earliest_shift": 1,
+   "scrapped": true
+  },
+  "R2": {
+   "batch_id": "R2",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 0,
+   "earliest_shift": 2,
+   "scrapped": true
+  },
+  "H1": {
+   "batch_id": "H1",
+   "paper_type": "hemp",
+   "sheets": 10,
+   "remaining": 10,
+   "earliest_shift": 1,
+   "scrapped": false
+  },
+  "R9": {
+   "batch_id": "R9",
+   "paper_type": "rice",
+   "sheets": 100,
+   "remaining": 100,
+   "earliest_shift": 1,
+   "scrapped": false
+  }
+ },
+ "shifts": [
+  {
+   "press_id": "M1",
+   "shift": 1,
+   "cells": 12,
+   "allowed_papers": [
+    "rice",
+    "hemp"
+   ],
+   "max_width": 32,
+   "max_height": 32,
+   "max_colors": 4
+  },
+  {
+   "press_id": "M1",
+   "shift": 2,
+   "cells": 12,
+   "allowed_papers": [
+    "rice",
+    "hemp"
+   ],
+   "max_width": 32,
+   "max_height": 32,
+   "max_colors": 4
+  }
+ ],
+ "idempotency": {
+  "O1": {
+   "request": {
+    "order_id": "O1",
+    "batch_id": "R1",
+    "press_id": "M1",
+    "shift": 1,
+    "start_cell": 1
+   },
+   "result": {
+    "accepted": true,
+    "order_id": "O1",
+    "fulfillment": {
+     "batch_id": "R1",
+     "paper_type": "rice",
+     "press_id": "M1",
+     "shift": 1,
+     "cells": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "quantity": 5,
+     "order_id": "O1",
+     "request": {
+      "order_id": "O1",
+      "batch_id": "R1",
+      "press_id": "M1",
+      "shift": 1,
+      "start_cell": 1
+     }
+    }
+   }
+  }
+ },
+ "prints": {
+  "seq": 0,
+  "copies": {},
+  "handovers": {},
+  "returns": {},
+  "notices": {}
+ }
+}

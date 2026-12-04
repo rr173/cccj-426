@@ -12,6 +12,19 @@
   GET  /released                被解除的订单
   GET  /health                  健康检查
 
+印件交接与召回：
+  POST /prints/registrations    登记通过验收的印件（份号区间，进散放区）
+  POST /prints/moves            换箱/拆回散放区（整笔原子）
+  POST /handovers               办理交接单（整单原子；单号幂等）
+  POST /returns                 办理退回单（允许部分退回；单号幂等）
+  POST /notices                 质检以新编号发出通知
+  POST /notices/<id>/revoke     按编号撤销通知
+  GET  /prints[?order_id=]      已登记印件（来源/位置/是否被扣留）
+  GET  /inventory               在手（按箱/散放区）与交出（按交接单/收件人）总览
+  GET  /handovers[/<id>]        交接单据（含待收回/已退回明细）
+  GET  /returns[/<id>]          退回单据
+  GET  /notices[/<id>]          通知（有效通知附当前须扣留/待收回清单）
+
 并发语义由 SchedulingService 的锁保证：每个请求在服务端串行原子办理，
 查询只看到完整办理后的状态。状态全部落盘，重启 HTTP 进程后保留。
 """
@@ -19,7 +32,7 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from .model import NotFound, Rejected, SchedulingError
 from .service import SchedulingService
@@ -67,6 +80,24 @@ def make_handler(service):
                     self._send(200, {"orders": service.list_released()})
                 elif path.startswith("/orders/"):
                     self._send(200, service.get_order(path.split("/")[2]))
+                elif path == "/prints":
+                    q = parse_qs(urlparse(self.path).query)
+                    oid = q.get("order_id", [None])[0]
+                    self._send(200, {"prints": service.list_prints(oid)})
+                elif path == "/inventory":
+                    self._send(200, service.inventory())
+                elif path == "/handovers":
+                    self._send(200, {"handovers": service.list_handovers()})
+                elif path.startswith("/handovers/"):
+                    self._send(200, service.get_handover(path.split("/")[2]))
+                elif path == "/returns":
+                    self._send(200, {"returns": service.list_returns()})
+                elif path.startswith("/returns/"):
+                    self._send(200, service.get_return(path.split("/")[2]))
+                elif path == "/notices":
+                    self._send(200, {"notices": service.list_notices()})
+                elif path.startswith("/notices/"):
+                    self._send(200, service.get_notice(path.split("/")[2]))
                 else:
                     self._send(404, {"error": "无此路由", "path": path})
             except NotFound as e:
@@ -100,6 +131,25 @@ def make_handler(service):
                     self._send(200, service.pickup(
                         data["order_id"], data["batch_id"],
                         data["press_id"], data["shift"], data["start_cell"]))
+                elif path == "/prints/registrations":
+                    self._send(200, service.register_prints(
+                        data["order_id"], data["first"], data["last"]))
+                elif path == "/prints/moves":
+                    self._send(200, service.move_prints(
+                        data["items"], data["to"]))
+                elif path == "/handovers":
+                    self._send(200, service.handover(
+                        data["handover_id"], data["recipient"],
+                        data["items"]))
+                elif path == "/returns":
+                    self._send(200, service.return_prints(
+                        data["return_id"], data["handover_id"],
+                        data["items"], data["to"]))
+                elif path == "/notices":
+                    self._send(200, service.issue_notice(
+                        data["notice_id"], data["scope"]))
+                elif path.startswith("/notices/") and path.endswith("/revoke"):
+                    self._send(200, service.revoke_notice(path.split("/")[2]))
                 else:
                     self._send(404, {"error": "无此路由", "path": path})
             except NotFound as e:

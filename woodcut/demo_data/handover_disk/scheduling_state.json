@@ -1,0 +1,692 @@
+{
+ "version": 1,
+ "seq_counter": 2,
+ "orders": {
+  "O1": {
+   "order_id": "O1",
+   "run_id": "SUN",
+   "quantity": 5,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 1,
+   "cells_needed": 4,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 1,
+   "status": "fulfilled",
+   "released_reason": null,
+   "plan": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5
+   },
+   "fulfillment": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5,
+    "order_id": "O1",
+    "request": {
+     "order_id": "O1",
+     "batch_id": "R1",
+     "press_id": "M1",
+     "shift": 1,
+     "start_cell": 1
+    }
+   }
+  },
+  "O2": {
+   "order_id": "O2",
+   "run_id": "MOON",
+   "quantity": 4,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 1,
+   "cells_needed": 3,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 2,
+   "status": "fulfilled",
+   "released_reason": null,
+   "plan": {
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     6,
+     7,
+     8
+    ],
+    "quantity": 4
+   },
+   "fulfillment": {
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     6,
+     7,
+     8
+    ],
+    "quantity": 4,
+    "order_id": "O2",
+    "request": {
+     "order_id": "O2",
+     "batch_id": "R2",
+     "press_id": "M1",
+     "shift": 1,
+     "start_cell": 6
+    }
+   }
+  }
+ },
+ "batches": {
+  "R1": {
+   "batch_id": "R1",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 15,
+   "earliest_shift": 1,
+   "scrapped": false
+  },
+  "R2": {
+   "batch_id": "R2",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 16,
+   "earliest_shift": 1,
+   "scrapped": false
+  }
+ },
+ "shifts": [
+  {
+   "press_id": "M1",
+   "shift": 1,
+   "cells": 12,
+   "allowed_papers": [
+    "rice"
+   ],
+   "max_width": 32,
+   "max_height": 32,
+   "max_colors": 4
+  }
+ ],
+ "idempotency": {
+  "O1": {
+   "request": {
+    "order_id": "O1",
+    "batch_id": "R1",
+    "press_id": "M1",
+    "shift": 1,
+    "start_cell": 1
+   },
+   "result": {
+    "accepted": true,
+    "order_id": "O1",
+    "fulfillment": {
+     "batch_id": "R1",
+     "paper_type": "rice",
+     "press_id": "M1",
+     "shift": 1,
+     "cells": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "quantity": 5,
+     "order_id": "O1",
+     "request": {
+      "order_id": "O1",
+      "batch_id": "R1",
+      "press_id": "M1",
+      "shift": 1,
+      "start_cell": 1
+     }
+    }
+   }
+  },
+  "O2": {
+   "request": {
+    "order_id": "O2",
+    "batch_id": "R2",
+    "press_id": "M1",
+    "shift": 1,
+    "start_cell": 6
+   },
+   "result": {
+    "accepted": true,
+    "order_id": "O2",
+    "fulfillment": {
+     "batch_id": "R2",
+     "paper_type": "rice",
+     "press_id": "M1",
+     "shift": 1,
+     "cells": [
+      6,
+      7,
+      8
+     ],
+     "quantity": 4,
+     "order_id": "O2",
+     "request": {
+      "order_id": "O2",
+      "batch_id": "R2",
+      "press_id": "M1",
+      "shift": 1,
+      "start_cell": 6
+     }
+    }
+   }
+  }
+ },
+ "prints": {
+  "seq": 10,
+  "copies": {
+   "O1:1": {
+    "order_id": "O1",
+    "copy_no": 1,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H3"
+    },
+    "seq": 1
+   },
+   "O1:2": {
+    "order_id": "O1",
+    "copy_no": 2,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "box",
+     "box": "B9"
+    },
+    "seq": 1
+   },
+   "O1:3": {
+    "order_id": "O1",
+    "copy_no": 3,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "box",
+     "box": "B1"
+    },
+    "seq": 1
+   },
+   "O1:4": {
+    "order_id": "O1",
+    "copy_no": 4,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "box",
+     "box": "B2"
+    },
+    "seq": 2
+   },
+   "O1:5": {
+    "order_id": "O1",
+    "copy_no": 5,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "box",
+     "box": "B2"
+    },
+    "seq": 2
+   },
+   "O2:1": {
+    "order_id": "O2",
+    "copy_no": 1,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H1"
+    },
+    "seq": 3
+   },
+   "O2:2": {
+    "order_id": "O2",
+    "copy_no": 2,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H1"
+    },
+    "seq": 3
+   },
+   "O2:3": {
+    "order_id": "O2",
+    "copy_no": 3,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H2"
+    },
+    "seq": 3
+   },
+   "O2:4": {
+    "order_id": "O2",
+    "copy_no": 4,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H2"
+    },
+    "seq": 3
+   }
+  },
+  "handovers": {
+   "H1": {
+    "handover_id": "H1",
+    "recipient": "展点甲",
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1,
+      "from": {
+       "kind": "box",
+       "box": "B1"
+      }
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 2,
+      "from": {
+       "kind": "box",
+       "box": "B1"
+      }
+     },
+     {
+      "order_id": "O2",
+      "copy_no": 1,
+      "from": {
+       "kind": "box",
+       "box": "B1"
+      }
+     },
+     {
+      "order_id": "O2",
+      "copy_no": 2,
+      "from": {
+       "kind": "box",
+       "box": "B1"
+      }
+     }
+    ],
+    "seq": 4,
+    "request": {
+     "recipient": "展点甲",
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "handover_id": "H1",
+     "recipient": "展点甲",
+     "count": 4,
+     "copies": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2
+      }
+     ],
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "from": {
+        "kind": "box",
+        "box": "B1"
+       }
+      }
+     ]
+    }
+   },
+   "H2": {
+    "handover_id": "H2",
+    "recipient": "展点乙",
+    "items": [
+     {
+      "order_id": "O2",
+      "copy_no": 3,
+      "from": {
+       "kind": "loose"
+      }
+     },
+     {
+      "order_id": "O2",
+      "copy_no": 4,
+      "from": {
+       "kind": "loose"
+      }
+     }
+    ],
+    "seq": 6,
+    "request": {
+     "recipient": "展点乙",
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 3,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 4,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "handover_id": "H2",
+     "recipient": "展点乙",
+     "count": 2,
+     "copies": [
+      {
+       "order_id": "O2",
+       "copy_no": 3
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 4
+      }
+     ],
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 3,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 4,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    }
+   },
+   "H3": {
+    "handover_id": "H3",
+    "recipient": "展点丙",
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1,
+      "from": {
+       "kind": "box",
+       "box": "B2"
+      }
+     }
+    ],
+    "seq": 8,
+    "request": {
+     "recipient": "展点丙",
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B2"
+       }
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "handover_id": "H3",
+     "recipient": "展点丙",
+     "count": 1,
+     "copies": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      }
+     ],
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "box",
+        "box": "B2"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "returns": {
+   "RT1": {
+    "return_id": "RT1",
+    "handover_id": "H1",
+    "recipient": "展点甲",
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 2
+     }
+    ],
+    "to": {
+     "kind": "box",
+     "box": "B9"
+    },
+    "seq": 7,
+    "request": {
+     "handover_id": "H1",
+     "to": {
+      "kind": "box",
+      "box": "B9"
+     },
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "return_id": "RT1",
+     "handover_id": "H1",
+     "recipient": "展点甲",
+     "count": 2,
+     "copies": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2
+      }
+     ],
+     "to": {
+      "kind": "box",
+      "box": "B9"
+     },
+     "to_text": "箱 B9",
+     "outstanding": [
+      {
+       "order_id": "O2",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2
+      }
+     ]
+    }
+   }
+  },
+  "notices": {
+   "N1": {
+    "notice_id": "N1",
+    "scope": {
+     "kind": "batch",
+     "batch_id": "R1"
+    },
+    "active": false,
+    "seq": 5
+   },
+   "N2": {
+    "notice_id": "N2",
+    "scope": {
+     "kind": "order",
+     "order_id": "O2",
+     "first": 3,
+     "last": 4
+    },
+    "active": false,
+    "seq": 9
+   },
+   "N3": {
+    "notice_id": "N3",
+    "scope": {
+     "kind": "batch",
+     "batch_id": "R2"
+    },
+    "active": false,
+    "seq": 10
+   }
+  }
+ }
+}

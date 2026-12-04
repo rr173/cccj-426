@@ -1,13 +1,15 @@
 """可调用的工坊排产服务入口。
 
 一个服务实例就是一台串行办理机：
-- 所有操作（确认、报废、领料、查询）都在同一把可重入锁内原子完成，
-  并发调用的结果必然对应某个串行办理顺序；
+- 所有操作（确认、报废、领料、印件登记/换箱/交接/退回/质检、查询）都在
+  同一把可重入锁内原子完成，并发调用的结果必然对应某个串行办理顺序；
 - 每次办理整体落盘（单文件原子替换），查询只能看到完整办理后的状态，
   状态跨进程重启保留；
 - 已领料锁机的结果（纸张扣减、作业格占用）永久固定，后续重排或报废
   既不改写它，也不会重新释放已用纸张或作业格；
-- 无法保全全部待领料订单时，按确认先后（seq）逐单优先保留。
+- 无法保全全部待领料订单时，按确认先后（seq）逐单优先保留；
+- 印件台账（prints.py）以实际领料记录为印件来源，交接/退回/质检通知
+  与排产状态同文件落盘；旧版没有印件段的状态文件可直接加载。
 """
 
 import json
@@ -20,6 +22,7 @@ from .model import (LIMIT_CELLS_PER_SHIFT, LIMIT_PAPER_BATCHES, LIMIT_PRESSES,
                     PaperBatch, PressShift, NotFound, Rejected,
                     SchedulingError, artwork_spec)
 from .planner import find_schedule
+from .prints import PrintDesk
 
 STATE_VERSION = 1
 STATE_FILE = "scheduling_state.json"
@@ -62,6 +65,10 @@ class SchedulingService:
         self.shifts = []        # list[PressShift]
         self.seq_counter = 0
         self.idempotency = {}   # order_id -> {"request": {...}, "result": {...}}
+        # 印件台账：以实际领料记录为印件来源；与排产共用同一把锁、同一份落盘
+        self.prints = PrintDesk(
+            get_order=lambda oid: self.orders.get(oid),
+            has_batch=lambda bid: bid in self.batches)
         if self.state_path.exists():
             self._load()
 
@@ -376,6 +383,112 @@ class SchedulingService:
                 },
             }
 
+    # ============================================================ 印件：登记/换箱/交接/退回/召回
+
+    def register_prints(self, order_id, first, last):
+        """工人分次登记通过验收的印件（首尾均含的份号区间）。
+
+        只能登记已领纸锁机订单的份号（1..印数），同一份只能登记一次；
+        纸批/印机班次以实际领料记录为准；登记后印件在散放区。
+        """
+        with self._lock:
+            result = self.prints.register(order_id, first, last)
+            self._persist()
+            return result
+
+    def move_prints(self, items, to):
+        """把在手印件从散放区或指定箱移入另一箱，或拆回散放区。
+
+        items: [{"order_id", "first", "last"} 或 {"order_id", "copies": [...]}]
+        to:    {"box": "箱号"} 或 {"loose": true}
+        整笔原子：任何一份不在工坊手上，整笔不生效。换箱不改来源。
+        """
+        with self._lock:
+            result = self.prints.move(items, to)
+            self._persist()
+            return result
+
+    def handover(self, handover_id, recipient, items):
+        """办理一张交接单：所有份号都在指定位置且可交出时整单才成立。
+
+        items 每组须带 "from"（{"box": ...} 或 {"loose": true}）指明交出
+        位置；命中仍有效质检通知的印件禁止交出。
+        同一交接单号相同内容重送返回首次办理结果；换内容重用单号拒绝。
+        """
+        with self._lock:
+            result = self.prints.handover(handover_id, recipient, items)
+            self._persist()
+            return result
+
+    def return_prints(self, return_id, handover_id, items, to):
+        """办理一张退回单：允许部分退回，每份必须仍在原交接的收件人手上。
+
+        to 是工坊接收位置（箱或散放区）；退回后符合放行条件的印件可再
+        交给其他人。同一退回单号相同内容重送返回首次办理结果。
+        """
+        with self._lock:
+            result = self.prints.return_prints(return_id, handover_id,
+                                               items, to)
+            self._persist()
+            return result
+
+    def issue_notice(self, notice_id, scope):
+        """质检以新编号发出通知。
+
+        scope: {"batch_id": ...} 该纸批全部印件，
+        或 {"order_id": ..., "first": f, "last": l} 该领料订单的份号区间。
+        通知覆盖发出后才登记的印件（动态命中）。
+        """
+        with self._lock:
+            result = self.prints.issue_notice(notice_id, scope)
+            self._persist()
+            return result
+
+    def revoke_notice(self, notice_id):
+        """按编号撤销一条通知；只解除它自己的影响。"""
+        with self._lock:
+            result = self.prints.revoke_notice(notice_id)
+            self._persist()
+            return result
+
+    # ------------------------------------------------------------ 印件查询
+
+    def list_prints(self, order_id=None):
+        """全部已登记印件（可按订单过滤），含来源、位置与是否被扣留。"""
+        with self._lock:
+            return self.prints.list_prints(order_id=order_id)
+
+    def inventory(self):
+        """在手/交出总览：哪些还在自己手上（按箱/散放区），
+        哪些要找哪次交接的收件人取回（按交接单与收件人）。"""
+        with self._lock:
+            return self.prints.inventory()
+
+    def get_handover(self, handover_id):
+        with self._lock:
+            return self.prints.get_handover(handover_id)
+
+    def list_handovers(self):
+        with self._lock:
+            return self.prints.list_handovers()
+
+    def get_return(self, return_id):
+        with self._lock:
+            return self.prints.get_return(return_id)
+
+    def list_returns(self):
+        with self._lock:
+            return self.prints.list_returns()
+
+    def get_notice(self, notice_id):
+        """通知详情；仍有效的通知附当前清单（在手须扣留 + 仍待收回）。"""
+        with self._lock:
+            return self.prints.get_notice(notice_id)
+
+    def list_notices(self):
+        with self._lock:
+            return self.prints.list_notices()
+
     # ============================================================ 内部机制
 
     def _get_batch(self, batch_id):
@@ -446,6 +559,7 @@ class SchedulingService:
             "batches": {k: b.to_dict() for k, b in self.batches.items()},
             "shifts": [ps.to_dict() for ps in self.shifts],
             "idempotency": self.idempotency,
+            "prints": self.prints.to_state(),
         }
 
     def _persist(self):
@@ -470,3 +584,7 @@ class SchedulingService:
         self.orders = {k: Order.from_dict(v)
                        for k, v in st["orders"].items()}
         self.idempotency = st.get("idempotency", {})
+        # 旧版状态文件没有印件段：直接以空台账启动，
+        # 其中已有的领料记录可直接作为印件来源
+        if "prints" in st:
+            self.prints.load_state(st["prints"])
