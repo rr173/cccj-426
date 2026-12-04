@@ -1,0 +1,11 @@
+{
+ "next_seq": 8,
+ "policy_version": 4,
+ "policy": {
+  "default": 0,
+  "table": {
+   "1": 2,
+   "2": 1
+  }
+ }
+}
