@@ -1,0 +1,146 @@
+"""排产服务的 HTTP 入口（仅用标准库，无需连接印机）。
+
+路由（JSON 收发）：
+  POST /batches                 登记纸批
+  POST /presses                 登记印机开放班次
+  POST /orders                  确认新单
+  POST /batches/<id>/scrap      报废纸批剩余纸张
+  POST /pickups                 工人领料锁机
+  GET  /schedule                可执行排产视图（含纸张/格位占用）
+  GET  /orders                  全部订单（含已解除）
+  GET  /orders/<id>             单张订单
+  GET  /released                被解除的订单
+  GET  /health                  健康检查
+
+并发语义由 SchedulingService 的锁保证：每个请求在服务端串行原子办理，
+查询只看到完整办理后的状态。状态全部落盘，重启 HTTP 进程后保留。
+"""
+
+import argparse
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+from .model import NotFound, Rejected, SchedulingError
+from .service import SchedulingService
+
+
+def make_handler(service):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):  # 安静一点；测试不需要访问日志
+            pass
+
+        def _send(self, code, payload):
+            body = json.dumps(payload, ensure_ascii=False,
+                              indent=1).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _read_json(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0:
+                return {}
+            raw = self.rfile.read(n)
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                raise SchedulingError("请求体必须是合法 JSON")
+            if not isinstance(data, dict):
+                raise SchedulingError("请求体必须是 JSON 对象")
+            return data
+
+        def do_GET(self):
+            path = urlparse(self.path).path.rstrip("/") or "/"
+            try:
+                if path == "/health":
+                    self._send(200, {"ok": True})
+                elif path == "/schedule":
+                    self._send(200, service.schedule())
+                elif path == "/orders":
+                    self._send(200, {"orders": service.list_orders()})
+                elif path == "/released":
+                    self._send(200, {"orders": service.list_released()})
+                elif path.startswith("/orders/"):
+                    self._send(200, service.get_order(path.split("/")[2]))
+                else:
+                    self._send(404, {"error": "无此路由", "path": path})
+            except NotFound as e:
+                self._send(404, {"error": str(e)})
+            except SchedulingError as e:
+                self._send(400, {"error": str(e)})
+
+        def do_POST(self):
+            path = urlparse(self.path).path.rstrip("/") or "/"
+            try:
+                data = self._read_json()
+                if path == "/batches":
+                    self._send(201, service.register_paper_batch(
+                        data["batch_id"], data["paper_type"],
+                        data["sheets"], data["earliest_shift"]))
+                elif path == "/presses":
+                    self._send(201, service.register_press(
+                        data["press_id"], data["shift"], data["cells"],
+                        data["allowed_papers"], data["max_width"],
+                        data["max_height"], data["max_colors"]))
+                elif path == "/orders":
+                    self._send(200, service.submit_order(
+                        data["run_id"], data["quantity"],
+                        data["paper_types"], data["shift_start"],
+                        data["shift_end"], data["cells_needed"],
+                        data.get("order_id")))
+                elif path.startswith("/batches/") and path.endswith("/scrap"):
+                    batch_id = path.split("/")[2]
+                    self._send(200, service.scrap_paper_batch(batch_id))
+                elif path == "/pickups":
+                    self._send(200, service.pickup(
+                        data["order_id"], data["batch_id"],
+                        data["press_id"], data["shift"], data["start_cell"]))
+                else:
+                    self._send(404, {"error": "无此路由", "path": path})
+            except NotFound as e:
+                self._send(404, {"error": str(e)})
+            except Rejected as e:
+                self._send(409, {"error": str(e)})
+            except (KeyError, TypeError) as e:
+                self._send(400, {"error": f"缺少或非法字段: {e}"})
+            except SchedulingError as e:
+                self._send(400, {"error": str(e)})
+
+    return Handler
+
+
+def build_server(disk_dir, runs_dir=None, run_service=None,
+                 record_loader=None, host="127.0.0.1", port=8080):
+    service = SchedulingService(disk_dir, run_service=run_service,
+                                runs_dir=runs_dir,
+                                record_loader=record_loader)
+    httpd = ThreadingHTTPServer((host, port), make_handler(service))
+    httpd.scheduling_service = service
+    return httpd
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="木刻工坊排产 HTTP 服务")
+    ap.add_argument("--disk", required=True, help="排产服务磁盘目录")
+    ap.add_argument("--runs", help="出图服务 runs 目录（读取成功出图记录）")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8080)
+    args = ap.parse_args(argv)
+    httpd = build_server(args.disk, runs_dir=args.runs,
+                         host=args.host, port=args.port)
+    print(f"排产服务监听 http://{args.host}:{args.port}  磁盘={args.disk}")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+if __name__ == "__main__":
+    main()
