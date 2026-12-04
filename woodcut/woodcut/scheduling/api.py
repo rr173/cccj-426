@@ -19,11 +19,23 @@
   POST /returns                 办理退回单（允许部分退回；单号幂等）
   POST /notices                 质检以新编号发出通知
   POST /notices/<id>/revoke     按编号撤销通知
-  GET  /prints[?order_id=]      已登记印件（来源/位置/是否被扣留）
-  GET  /inventory               在手（按箱/散放区）与交出（按交接单/收件人）总览
-  GET  /handovers[/<id>]        交接单据（含待收回/已退回明细）
+  GET  /prints[?order_id=]      已登记印件（来源/位置/是否被扣留/是否已售）
+  GET  /inventory               在手（按箱/散放区）、交出（按交接单/收件人）与已售总览
+  GET  /handovers[/<id>]        交接单据（含待收回/已售/已退回明细）
   GET  /returns[/<id>]          退回单据
-  GET  /notices[/<id>]          通知（有效通知附当前须扣留/待收回清单）
+  GET  /notices[/<id>]          通知（有效通知附当前须扣留/待收回/已售须联系买家清单）
+
+寄售结算：
+  POST /terms/points            设置展点佣金比例 {"recipient","commission_bp"}
+  POST /terms/orders            设置订单作者与稿酬比例 {"order_id","author","royalty_bp"}
+  GET  /terms/points[?recipient=] / GET /terms/orders[?order_id=]  条款查询
+  POST /sales                   成交 {"sale_id","recipient","items":[{...}],"total_received"}
+  GET  /sales[/<id>]            成交单（每份成交金额及三个归属金额）
+  POST /refunds                 退款 {"refund_id","sale_id","items":[份号组]}
+  GET  /refunds[/<id>]          退款单
+  POST /statements              结账 {"statement_id","period"?}（结束当前账期）
+  GET  /statements[/<id>]       结账单（带符号金额与组成明细）
+  GET  /period                  当前开放账期与待结概况
 
 并发语义由 SchedulingService 的锁保证：每个请求在服务端串行原子办理，
 查询只看到完整办理后的状态。状态全部落盘，重启 HTTP 进程后保留。
@@ -98,6 +110,34 @@ def make_handler(service):
                     self._send(200, {"notices": service.list_notices()})
                 elif path.startswith("/notices/"):
                     self._send(200, service.get_notice(path.split("/")[2]))
+                elif path == "/terms/points":
+                    q = parse_qs(urlparse(self.path).query)
+                    recipient = q.get("recipient", [None])[0]
+                    if recipient is None:
+                        self._send(200, {"terms": service.list_point_terms()})
+                    else:
+                        self._send(200, service.get_point_terms(recipient))
+                elif path == "/terms/orders":
+                    q = parse_qs(urlparse(self.path).query)
+                    oid = q.get("order_id", [None])[0]
+                    if oid is None:
+                        self._send(200, {"terms": service.list_order_terms()})
+                    else:
+                        self._send(200, service.get_order_terms(oid))
+                elif path == "/sales":
+                    self._send(200, {"sales": service.list_sales()})
+                elif path.startswith("/sales/"):
+                    self._send(200, service.get_sale(path.split("/")[2]))
+                elif path == "/refunds":
+                    self._send(200, {"refunds": service.list_refunds()})
+                elif path.startswith("/refunds/"):
+                    self._send(200, service.get_refund(path.split("/")[2]))
+                elif path == "/statements":
+                    self._send(200, {"statements": service.list_statements()})
+                elif path.startswith("/statements/"):
+                    self._send(200, service.get_statement(path.split("/")[2]))
+                elif path == "/period":
+                    self._send(200, service.get_period())
                 else:
                     self._send(404, {"error": "无此路由", "path": path})
             except NotFound as e:
@@ -150,6 +190,22 @@ def make_handler(service):
                         data["notice_id"], data["scope"]))
                 elif path.startswith("/notices/") and path.endswith("/revoke"):
                     self._send(200, service.revoke_notice(path.split("/")[2]))
+                elif path == "/terms/points":
+                    self._send(200, service.set_point_terms(
+                        data["recipient"], data["commission_bp"]))
+                elif path == "/terms/orders":
+                    self._send(200, service.set_order_terms(
+                        data["order_id"], data["author"], data["royalty_bp"]))
+                elif path == "/sales":
+                    self._send(200, service.record_sale(
+                        data["sale_id"], data["recipient"], data["items"],
+                        data["total_received"]))
+                elif path == "/refunds":
+                    self._send(200, service.record_refund(
+                        data["refund_id"], data["sale_id"], data["items"]))
+                elif path == "/statements":
+                    self._send(200, service.close_statement(
+                        data["statement_id"], data.get("period")))
                 else:
                     self._send(404, {"error": "无此路由", "path": path})
             except NotFound as e:

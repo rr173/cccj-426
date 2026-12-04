@@ -2,7 +2,9 @@
 
 在排产服务之上管理“已验收印件”的流转。一份印件用 (订单号, 份号) 标识，
 纸批/印机班次以其订单的【实际领料记录】为准。每份在手印件恰有一个位置：
-散放区或某个箱；交出后位置记为所属交接单。
+散放区或某个箱；交出后位置记为所属交接单；经寄售成交后位置记为
+“已售”（含原交接单号与成交单号，由 consignment.py 维护），买家退货后
+回到原交接的展点保管状态。
 
 关键语义：
 - 登记：工人分次按首尾均含的份号区间登记，同一份只能登记一次；
@@ -25,6 +27,7 @@ from .model import NotFound, Rejected, SchedulingError
 LOOSE = "loose"      # 散放区
 BOX = "box"          # 指定箱
 OUT = "handover"     # 已交出（位置记所属交接单号）
+SOLD = "sold"        # 已售出（位置记原交接单号与成交单号，由寄售结算维护）
 
 
 def _is_int(x):
@@ -54,6 +57,9 @@ def location_text(loc):
         return "散放区"
     if loc["kind"] == BOX:
         return f"箱 {loc['box']}"
+    if loc["kind"] == SOLD:
+        return (f"已售出（交接单 {loc.get('handover_id')} / "
+                f"成交单 {loc.get('sale_id')}）")
     return f"交接单 {loc.get('handover_id')}"
 
 
@@ -180,11 +186,11 @@ class PrintDesk:
             rec = self.copies.get(copy_key(oid, n))
             if rec is None:
                 raise Rejected(f"印件未登记: {oid} 第 {n} 份，整笔不生效")
-            if rec["location"]["kind"] == OUT:
+            if rec["location"]["kind"] in (OUT, SOLD):
                 raise Rejected(
-                    f"印件 {oid} 第 {n} 份已随交接单 "
-                    f"{rec['location']['handover_id']} 交出，不在工坊手上，"
-                    f"不能换箱（须先由收件人退回），整笔不生效")
+                    f"印件 {oid} 第 {n} 份"
+                    f"{'已售出' if rec['location']['kind'] == SOLD else '已随交接单 ' + rec['location']['handover_id'] + ' 交出'}，"
+                    f"不在工坊手上，不能换箱（须先退回），整笔不生效")
             recs.append(rec)
         moved = []
         for rec in recs:
@@ -229,7 +235,7 @@ class PrintDesk:
                     f"印件 {oid} 第 {n} 份不在指定位置：当前在"
                     f"{location_text(rec['location'])}，交接单要求从"
                     f"{location_text(from_loc)}交出，整单不成立")
-            if self._blocked(rec):
+            if self.blocked(rec):
                 raise Rejected(
                     f"印件 {oid} 第 {n} 份命中仍有效的质检通知，"
                     f"禁止交出，整单不成立")
@@ -358,8 +364,8 @@ class PrintDesk:
         return {"kind": "order", "order_id": oid,
                 "first": first, "last": last}
 
-    def _blocked(self, rec):
-        """命中任何仍有效的通知即禁止交出。"""
+    def blocked(self, rec):
+        """命中任何仍有效的通知即禁止交出/成交。"""
         return any(n["active"] and _scope_matches(n["scope"], rec)
                    for n in self.notices.values())
 
@@ -373,13 +379,14 @@ class PrintDesk:
         return [self._copy_view(r) for r in recs]
 
     def inventory(self):
-        """在手/交出总览：哪些还在自己手上（按箱/散放区），
-        哪些要找哪次交接的收件人取回（按交接单与收件人）。"""
-        loose, boxes, out_map = [], {}, {}
+        """在手/交出/已售总览：哪些还在自己手上（按箱/散放区），
+        哪些要找哪次交接的收件人取回（按交接单与收件人），
+        哪些已经售出（按成交单，需联系买家而非找展点取回）。"""
+        loose, boxes, out_map, sold_map = [], {}, {}, {}
         blocked_in = blocked_out = 0
         for rec in sorted(self.copies.values(),
                           key=lambda r: (r["order_id"], r["copy_no"])):
-            blocked = self._blocked(rec)
+            blocked = self.blocked(rec)
             ref = {"order_id": rec["order_id"], "copy_no": rec["copy_no"],
                    "blocked": blocked}
             loc = rec["location"]
@@ -389,6 +396,9 @@ class PrintDesk:
             elif loc["kind"] == BOX:
                 boxes.setdefault(loc["box"], []).append(ref)
                 blocked_in += blocked
+            elif loc["kind"] == SOLD:
+                sold_map.setdefault((loc["sale_id"], loc["handover_id"]),
+                                    []).append(ref)
             else:
                 out_map.setdefault(loc["handover_id"], []).append(ref)
                 blocked_out += blocked
@@ -396,12 +406,18 @@ class PrintDesk:
                 "recipient": self.handovers[hid]["recipient"],
                 "copies": refs}
                for hid, refs in sorted(out_map.items())]
+        sold = [{"sale_id": sid, "handover_id": hid,
+                 "recipient": self.handovers[hid]["recipient"],
+                 "copies": refs}
+                for (sid, hid), refs in sorted(sold_map.items())]
         in_hand = sum(len(v) for v in boxes.values()) + len(loose)
+        out_count = sum(len(refs) for refs in out_map.values())
         return {
             "in_hand": {"loose": loose, "boxes": boxes},
             "out": out,
+            "sold": sold,
             "totals": {"registered": len(self.copies), "in_hand": in_hand,
-                       "out": len(self.copies) - in_hand,
+                       "out": out_count,
                        "blocked_in_hand": blocked_in,
                        "blocked_out": blocked_out},
         }
@@ -442,13 +458,17 @@ class PrintDesk:
     # ------------------------------------------------------------ 视图组装
 
     def _copy_view(self, rec):
+        loc = rec["location"]
         return {"order_id": rec["order_id"], "copy_no": rec["copy_no"],
                 "batch_id": rec["batch_id"], "paper_type": rec["paper_type"],
                 "press_id": rec["press_id"], "shift": rec["shift"],
-                "location": dict(rec["location"]),
-                "location_text": location_text(rec["location"]),
-                "held": rec["location"]["kind"] != OUT,
-                "blocked": self._blocked(rec)}
+                "location": dict(loc),
+                "location_text": location_text(loc),
+                "held": loc["kind"] in (LOOSE, BOX),
+                "consigned": loc["kind"] == OUT,
+                "sold": loc["kind"] == SOLD,
+                "sale_id": loc.get("sale_id") if loc["kind"] == SOLD else None,
+                "blocked": self.blocked(rec)}
 
     def _outstanding(self, handover_id):
         """该交接单仍在收件人手上、尚未退回的份号。"""
@@ -468,21 +488,25 @@ class PrintDesk:
                 for it in rt["items"]:
                     returned_by[(it["order_id"], it["copy_no"])] = \
                         rt["return_id"]
-        outstanding, returned = [], []
+        outstanding, sold, returned = [], [], []
         for it in hd["items"]:
             key = (it["order_id"], it["copy_no"])
             rec = self.copies.get(copy_key(*key))
-            if rec is not None and rec["location"] == \
-                    {"kind": OUT, "handover_id": hd["handover_id"]}:
+            loc = rec["location"] if rec is not None else None
+            if loc == {"kind": OUT, "handover_id": hd["handover_id"]}:
                 outstanding.append(_ref(*key))
+            elif loc is not None and loc.get("kind") == SOLD \
+                    and loc.get("handover_id") == hd["handover_id"]:
+                sold.append({**_ref(*key), "sale_id": loc["sale_id"]})
             else:
                 returned.append({**_ref(*key),
                                  "return_id": returned_by.get(key)})
         return {"handover_id": hd["handover_id"],
                 "recipient": hd["recipient"],
                 "items": copy.deepcopy(hd["items"]), "seq": hd["seq"],
-                "outstanding": outstanding, "returned": returned,
-                "done": not outstanding}
+                "outstanding": outstanding, "sold": sold,
+                "returned": returned,
+                "done": not outstanding and not sold}
 
     def _return_view(self, rt):
         return {"return_id": rt["return_id"],
@@ -497,18 +521,20 @@ class PrintDesk:
                 "scope": dict(notice["scope"]),
                 "active": notice["active"], "seq": notice["seq"]}
         if notice["active"]:
-            view["detained"], view["outstanding"] = \
+            view["detained"], view["outstanding"], view["sold"] = \
                 self._notice_listing(notice["scope"])
         else:  # 已撤销：不再有当前清单
             view["detained"] = {"loose": [], "boxes": {}}
             view["outstanding"] = []
+            view["sold"] = []
         return view
 
     def _notice_listing(self, scope):
         """有效通知的当前清单：在手须扣留（按箱/散放区）+
-        仍待收回（按交接单与收件人）。动态计算，退回的份号自然从
-        待收回项移到实际接收位置。"""
-        loose, boxes, out_map = [], {}, {}
+        仍待收回（按交接单与收件人）+ 已售须联系买家（按成交单，
+        附原交接单号）。动态计算：退回的份号自然从待收回移到实际
+        接收位置；买家退货的份号从已售回到待收回。"""
+        loose, boxes, out_map, sold_map = [], {}, {}, {}
         for rec in sorted(self.copies.values(),
                           key=lambda r: (r["order_id"], r["copy_no"])):
             if not _scope_matches(scope, rec):
@@ -519,13 +545,20 @@ class PrintDesk:
                 loose.append(ref)
             elif loc["kind"] == BOX:
                 boxes.setdefault(loc["box"], []).append(ref)
+            elif loc["kind"] == SOLD:
+                sold_map.setdefault((loc["sale_id"], loc["handover_id"]),
+                                    []).append(ref)
             else:
                 out_map.setdefault(loc["handover_id"], []).append(ref)
         outstanding = [{"handover_id": hid,
                         "recipient": self.handovers[hid]["recipient"],
                         "copies": refs}
                        for hid, refs in sorted(out_map.items())]
-        return {"loose": loose, "boxes": boxes}, outstanding
+        sold = [{"sale_id": sid, "handover_id": hid,
+                 "recipient": self.handovers[hid]["recipient"],
+                 "copies": refs}
+                for (sid, hid), refs in sorted(sold_map.items())]
+        return {"loose": loose, "boxes": boxes}, outstanding, sold
 
     # ------------------------------------------------------------ 持久化
 

@@ -10,6 +10,9 @@
 - 无法保全全部待领料订单时，按确认先后（seq）逐单优先保留；
 - 印件台账（prints.py）以实际领料记录为印件来源，交接/退回/质检通知
   与排产状态同文件落盘；旧版没有印件段的状态文件可直接加载。
+- 寄售结算（consignment.py）挂在印件台账之上：分账条款、成交、退款与
+  按期结账同锁同盘；旧版没有寄售段的状态文件可直接加载，已有印件与
+  交接记录可直接接入。
 """
 
 import json
@@ -23,6 +26,7 @@ from .model import (LIMIT_CELLS_PER_SHIFT, LIMIT_PAPER_BATCHES, LIMIT_PRESSES,
                     SchedulingError, artwork_spec)
 from .planner import find_schedule
 from .prints import PrintDesk
+from .consignment import ConsignmentDesk
 
 STATE_VERSION = 1
 STATE_FILE = "scheduling_state.json"
@@ -69,6 +73,9 @@ class SchedulingService:
         self.prints = PrintDesk(
             get_order=lambda oid: self.orders.get(oid),
             has_batch=lambda bid: bid in self.batches)
+        # 寄售结算：条款/成交/退款/结账，挂在印件台账之上，同锁同盘
+        self.consignment = ConsignmentDesk(
+            self.prints, get_order=lambda oid: self.orders.get(oid))
         if self.state_path.exists():
             self._load()
 
@@ -489,6 +496,114 @@ class SchedulingService:
         with self._lock:
             return self.prints.list_notices()
 
+    # ============================================================ 寄售：分账条款
+
+    def set_point_terms(self, recipient, commission_bp):
+        """为展点设置佣金比例（0..10000 的整数万分比）；修改只影响新成交。"""
+        with self._lock:
+            result = self.consignment.set_point_terms(recipient, commission_bp)
+            self._persist()
+            return result
+
+    def set_order_terms(self, order_id, author, royalty_bp):
+        """为订单设置作者与稿酬比例（万分比）；修改只影响新成交。"""
+        with self._lock:
+            result = self.consignment.set_order_terms(order_id, author,
+                                                      royalty_bp)
+            self._persist()
+            return result
+
+    def get_point_terms(self, recipient):
+        with self._lock:
+            return self.consignment.get_point_terms(recipient)
+
+    def list_point_terms(self):
+        with self._lock:
+            return self.consignment.list_point_terms()
+
+    def get_order_terms(self, order_id):
+        with self._lock:
+            return self.consignment.get_order_terms(order_id)
+
+    def list_order_terms(self):
+        with self._lock:
+            return self.consignment.list_order_terms()
+
+    # ============================================================ 寄售：成交
+
+    def record_sale(self, sale_id, recipient, items, total_received):
+        """展点报一笔成交（整单原子、单号幂等）。
+
+        items: [{"order_id", "copy_no", "handover_id", "list_price"}]；
+        total_received 为整单实收（正整数分，不得超过标价合计）。
+        只有仍由该展点按所填交接单实际保管、未售出且无有效质检通知、
+        并已有适用分账条款的印件才能成交。
+        """
+        with self._lock:
+            result = self.consignment.record_sale(sale_id, recipient, items,
+                                                  total_received)
+            self._persist()
+            return result
+
+    def get_sale(self, sale_id):
+        """成交单详情：每份的成交金额及展点/作者/工坊三个归属的金额。"""
+        with self._lock:
+            return self.consignment.get_sale(sale_id)
+
+    def list_sales(self):
+        with self._lock:
+            return self.consignment.list_sales()
+
+    # ============================================================ 寄售：退款
+
+    def record_refund(self, refund_id, sale_id, items):
+        """展点登记买家退货（整单原子、单号幂等）。
+
+        items 为本次实际收回的份号组（{"order_id","first","last"} 或
+        {"order_id","copies":[...]}）。每份只能在仍属该次成交时退一次，
+        按原先分给该份的实收与原分账金额冲回；退款使该份回到原交接在
+        展点的保管状态，命中质检也能收回。
+        """
+        with self._lock:
+            result = self.consignment.record_refund(refund_id, sale_id, items)
+            self._persist()
+            return result
+
+    def get_refund(self, refund_id):
+        with self._lock:
+            return self.consignment.get_refund(refund_id)
+
+    def list_refunds(self):
+        with self._lock:
+            return self.consignment.list_refunds()
+
+    # ============================================================ 寄售：结账
+
+    def close_statement(self, statement_id, period=None):
+        """财务以结账单号结束当前账期并开启下一期（从第一期起顺序结账）。
+
+        纳入截至本次结账仍未入账、未退款且无有效质检通知的成交份，以及
+        本期发生的跨期退款冲销；结账单按展点、作者和工坊给出带符号的
+        金额与组成明细。同一结账单号相同内容重送返回首次办理结果。
+        """
+        with self._lock:
+            result = self.consignment.close_statement(statement_id, period)
+            self._persist()
+            return result
+
+    def get_statement(self, statement_id):
+        with self._lock:
+            return self.consignment.get_statement(statement_id)
+
+    def list_statements(self):
+        with self._lock:
+            return self.consignment.list_statements()
+
+    def get_period(self):
+        """当前开放账期与待结概况（待结成交份/受通知暂缓/待冲销）。"""
+        with self._lock:
+            return self.consignment.get_period()
+
     # ============================================================ 内部机制
 
     def _get_batch(self, batch_id):
@@ -560,6 +675,7 @@ class SchedulingService:
             "shifts": [ps.to_dict() for ps in self.shifts],
             "idempotency": self.idempotency,
             "prints": self.prints.to_state(),
+            "consignment": self.consignment.to_state(),
         }
 
     def _persist(self):
@@ -588,3 +704,7 @@ class SchedulingService:
         # 其中已有的领料记录可直接作为印件来源
         if "prints" in st:
             self.prints.load_state(st["prints"])
+        # 旧版状态文件没有寄售段：直接以空结算台账启动，
+        # 已有印件与交接记录可直接接入成交/退款/结账
+        if "consignment" in st:
+            self.consignment.load_state(st["consignment"])

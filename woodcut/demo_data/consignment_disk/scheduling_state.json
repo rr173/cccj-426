@@ -1,0 +1,1369 @@
+{
+ "version": 1,
+ "seq_counter": 2,
+ "orders": {
+  "O1": {
+   "order_id": "O1",
+   "run_id": "SUN",
+   "quantity": 5,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 1,
+   "cells_needed": 4,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 1,
+   "status": "fulfilled",
+   "released_reason": null,
+   "plan": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5
+   },
+   "fulfillment": {
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "quantity": 5,
+    "order_id": "O1",
+    "request": {
+     "order_id": "O1",
+     "batch_id": "R1",
+     "press_id": "M1",
+     "shift": 1,
+     "start_cell": 1
+    }
+   }
+  },
+  "O2": {
+   "order_id": "O2",
+   "run_id": "MOON",
+   "quantity": 4,
+   "paper_types": [
+    "rice"
+   ],
+   "shift_start": 1,
+   "shift_end": 1,
+   "cells_needed": 3,
+   "artwork": {
+    "width": 32,
+    "height": 32,
+    "colors": 4
+   },
+   "seq": 2,
+   "status": "fulfilled",
+   "released_reason": null,
+   "plan": {
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     6,
+     7,
+     8
+    ],
+    "quantity": 4
+   },
+   "fulfillment": {
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "cells": [
+     6,
+     7,
+     8
+    ],
+    "quantity": 4,
+    "order_id": "O2",
+    "request": {
+     "order_id": "O2",
+     "batch_id": "R2",
+     "press_id": "M1",
+     "shift": 1,
+     "start_cell": 6
+    }
+   }
+  }
+ },
+ "batches": {
+  "R1": {
+   "batch_id": "R1",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 15,
+   "earliest_shift": 1,
+   "scrapped": false
+  },
+  "R2": {
+   "batch_id": "R2",
+   "paper_type": "rice",
+   "sheets": 20,
+   "remaining": 16,
+   "earliest_shift": 1,
+   "scrapped": false
+  }
+ },
+ "shifts": [
+  {
+   "press_id": "M1",
+   "shift": 1,
+   "cells": 12,
+   "allowed_papers": [
+    "rice"
+   ],
+   "max_width": 32,
+   "max_height": 32,
+   "max_colors": 4
+  }
+ ],
+ "idempotency": {
+  "O1": {
+   "request": {
+    "order_id": "O1",
+    "batch_id": "R1",
+    "press_id": "M1",
+    "shift": 1,
+    "start_cell": 1
+   },
+   "result": {
+    "accepted": true,
+    "order_id": "O1",
+    "fulfillment": {
+     "batch_id": "R1",
+     "paper_type": "rice",
+     "press_id": "M1",
+     "shift": 1,
+     "cells": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "quantity": 5,
+     "order_id": "O1",
+     "request": {
+      "order_id": "O1",
+      "batch_id": "R1",
+      "press_id": "M1",
+      "shift": 1,
+      "start_cell": 1
+     }
+    }
+   }
+  },
+  "O2": {
+   "request": {
+    "order_id": "O2",
+    "batch_id": "R2",
+    "press_id": "M1",
+    "shift": 1,
+    "start_cell": 6
+   },
+   "result": {
+    "accepted": true,
+    "order_id": "O2",
+    "fulfillment": {
+     "batch_id": "R2",
+     "paper_type": "rice",
+     "press_id": "M1",
+     "shift": 1,
+     "cells": [
+      6,
+      7,
+      8
+     ],
+     "quantity": 4,
+     "order_id": "O2",
+     "request": {
+      "order_id": "O2",
+      "batch_id": "R2",
+      "press_id": "M1",
+      "shift": 1,
+      "start_cell": 6
+     }
+    }
+   }
+  }
+ },
+ "prints": {
+  "seq": 5,
+  "copies": {
+   "O1:1": {
+    "order_id": "O1",
+    "copy_no": 1,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "handover",
+     "handover_id": "H1"
+    },
+    "seq": 1
+   },
+   "O1:2": {
+    "order_id": "O1",
+    "copy_no": 2,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "sold",
+     "handover_id": "H1",
+     "sale_id": "S3"
+    },
+    "seq": 1
+   },
+   "O1:3": {
+    "order_id": "O1",
+    "copy_no": 3,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "sold",
+     "handover_id": "H1",
+     "sale_id": "S1"
+    },
+    "seq": 1
+   },
+   "O1:4": {
+    "order_id": "O1",
+    "copy_no": 4,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "loose"
+    },
+    "seq": 1
+   },
+   "O1:5": {
+    "order_id": "O1",
+    "copy_no": 5,
+    "batch_id": "R1",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "loose"
+    },
+    "seq": 1
+   },
+   "O2:1": {
+    "order_id": "O2",
+    "copy_no": 1,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "sold",
+     "handover_id": "H2",
+     "sale_id": "S2"
+    },
+    "seq": 2
+   },
+   "O2:2": {
+    "order_id": "O2",
+    "copy_no": 2,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "sold",
+     "handover_id": "H2",
+     "sale_id": "S2"
+    },
+    "seq": 2
+   },
+   "O2:3": {
+    "order_id": "O2",
+    "copy_no": 3,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "loose"
+    },
+    "seq": 2
+   },
+   "O2:4": {
+    "order_id": "O2",
+    "copy_no": 4,
+    "batch_id": "R2",
+    "paper_type": "rice",
+    "press_id": "M1",
+    "shift": 1,
+    "location": {
+     "kind": "loose"
+    },
+    "seq": 2
+   }
+  },
+  "handovers": {
+   "H1": {
+    "handover_id": "H1",
+    "recipient": "展点甲",
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1,
+      "from": {
+       "kind": "loose"
+      }
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 2,
+      "from": {
+       "kind": "loose"
+      }
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 3,
+      "from": {
+       "kind": "loose"
+      }
+     }
+    ],
+    "seq": 3,
+    "request": {
+     "recipient": "展点甲",
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 3,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "handover_id": "H1",
+     "recipient": "展点甲",
+     "count": 3,
+     "copies": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 3
+      }
+     ],
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 3,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    }
+   },
+   "H2": {
+    "handover_id": "H2",
+    "recipient": "展点乙",
+    "items": [
+     {
+      "order_id": "O2",
+      "copy_no": 1,
+      "from": {
+       "kind": "loose"
+      }
+     },
+     {
+      "order_id": "O2",
+      "copy_no": 2,
+      "from": {
+       "kind": "loose"
+      }
+     }
+    ],
+    "seq": 4,
+    "request": {
+     "recipient": "展点乙",
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "handover_id": "H2",
+     "recipient": "展点乙",
+     "count": 2,
+     "copies": [
+      {
+       "order_id": "O2",
+       "copy_no": 1
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2
+      }
+     ],
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "from": {
+        "kind": "loose"
+       }
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "from": {
+        "kind": "loose"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "returns": {},
+  "notices": {
+   "N1": {
+    "notice_id": "N1",
+    "scope": {
+     "kind": "batch",
+     "batch_id": "R1"
+    },
+    "active": false,
+    "seq": 5
+   }
+  }
+ },
+ "consignment": {
+  "seq": 14,
+  "period": 4,
+  "point_terms": {
+   "展点甲": {
+    "recipient": "展点甲",
+    "commission_bp": 5000,
+    "seq": 10
+   },
+   "展点乙": {
+    "recipient": "展点乙",
+    "commission_bp": 500,
+    "seq": 2
+   }
+  },
+  "order_terms": {
+   "O1": {
+    "order_id": "O1",
+    "author": "作者C",
+    "royalty_bp": 0,
+    "seq": 11
+   },
+   "O2": {
+    "order_id": "O2",
+    "author": "作者B",
+    "royalty_bp": 1000,
+    "seq": 4
+   }
+  },
+  "sales": {
+   "S1": {
+    "sale_id": "S1",
+    "recipient": "展点甲",
+    "period": 1,
+    "total_received": 25000,
+    "total_list": 30000,
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1,
+      "handover_id": "H1",
+      "list_price": 12000,
+      "allocated": 10000,
+      "author": "作者A",
+      "commission_bp": 1000,
+      "royalty_bp": 2000,
+      "commission": 1000,
+      "royalty": 1800,
+      "workshop": 7200,
+      "status": "refunded",
+      "refund_id": "RF2",
+      "statement_id": "ST2"
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 2,
+      "handover_id": "H1",
+      "list_price": 8000,
+      "allocated": 6667,
+      "author": "作者A",
+      "commission_bp": 1000,
+      "royalty_bp": 2000,
+      "commission": 666,
+      "royalty": 1200,
+      "workshop": 4801,
+      "status": "refunded",
+      "refund_id": "RF1",
+      "statement_id": null
+     },
+     {
+      "order_id": "O1",
+      "copy_no": 3,
+      "handover_id": "H1",
+      "list_price": 10000,
+      "allocated": 8333,
+      "author": "作者A",
+      "commission_bp": 1000,
+      "royalty_bp": 2000,
+      "commission": 833,
+      "royalty": 1500,
+      "workshop": 6000,
+      "status": "sold",
+      "refund_id": null,
+      "statement_id": "ST2"
+     }
+    ],
+    "totals": {
+     "allocated": 25000,
+     "commission": 2499,
+     "royalty": 4500,
+     "workshop": 18001
+    },
+    "seq": 5,
+    "request": {
+     "recipient": "展点甲",
+     "total_received": 25000,
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "handover_id": "H1",
+       "list_price": 12000
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "list_price": 8000
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 3,
+       "handover_id": "H1",
+       "list_price": 10000
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "sale_id": "S1",
+     "recipient": "展点甲",
+     "period": 1,
+     "count": 3,
+     "total_received": 25000,
+     "total_list": 30000,
+     "totals": {
+      "allocated": 25000,
+      "commission": 2499,
+      "royalty": 4500,
+      "workshop": 18001
+     },
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "handover_id": "H1",
+       "list_price": 12000,
+       "allocated": 10000,
+       "author": "作者A",
+       "commission_bp": 1000,
+       "royalty_bp": 2000,
+       "commission": 1000,
+       "royalty": 1800,
+       "workshop": 7200,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "list_price": 8000,
+       "allocated": 6667,
+       "author": "作者A",
+       "commission_bp": 1000,
+       "royalty_bp": 2000,
+       "commission": 666,
+       "royalty": 1200,
+       "workshop": 4801,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      },
+      {
+       "order_id": "O1",
+       "copy_no": 3,
+       "handover_id": "H1",
+       "list_price": 10000,
+       "allocated": 8333,
+       "author": "作者A",
+       "commission_bp": 1000,
+       "royalty_bp": 2000,
+       "commission": 833,
+       "royalty": 1500,
+       "workshop": 6000,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      }
+     ]
+    }
+   },
+   "S2": {
+    "sale_id": "S2",
+    "recipient": "展点乙",
+    "period": 1,
+    "total_received": 9000,
+    "total_list": 10000,
+    "items": [
+     {
+      "order_id": "O2",
+      "copy_no": 1,
+      "handover_id": "H2",
+      "list_price": 5000,
+      "allocated": 4500,
+      "author": "作者B",
+      "commission_bp": 500,
+      "royalty_bp": 1000,
+      "commission": 225,
+      "royalty": 427,
+      "workshop": 3848,
+      "status": "sold",
+      "refund_id": null,
+      "statement_id": "ST1"
+     },
+     {
+      "order_id": "O2",
+      "copy_no": 2,
+      "handover_id": "H2",
+      "list_price": 5000,
+      "allocated": 4500,
+      "author": "作者B",
+      "commission_bp": 500,
+      "royalty_bp": 1000,
+      "commission": 225,
+      "royalty": 427,
+      "workshop": 3848,
+      "status": "sold",
+      "refund_id": null,
+      "statement_id": "ST1"
+     }
+    ],
+    "totals": {
+     "allocated": 9000,
+     "commission": 450,
+     "royalty": 854,
+     "workshop": 7696
+    },
+    "seq": 6,
+    "request": {
+     "recipient": "展点乙",
+     "total_received": 9000,
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "handover_id": "H2",
+       "list_price": 5000
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "handover_id": "H2",
+       "list_price": 5000
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "sale_id": "S2",
+     "recipient": "展点乙",
+     "period": 1,
+     "count": 2,
+     "total_received": 9000,
+     "total_list": 10000,
+     "totals": {
+      "allocated": 9000,
+      "commission": 450,
+      "royalty": 854,
+      "workshop": 7696
+     },
+     "items": [
+      {
+       "order_id": "O2",
+       "copy_no": 1,
+       "handover_id": "H2",
+       "list_price": 5000,
+       "allocated": 4500,
+       "author": "作者B",
+       "commission_bp": 500,
+       "royalty_bp": 1000,
+       "commission": 225,
+       "royalty": 427,
+       "workshop": 3848,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      },
+      {
+       "order_id": "O2",
+       "copy_no": 2,
+       "handover_id": "H2",
+       "list_price": 5000,
+       "allocated": 4500,
+       "author": "作者B",
+       "commission_bp": 500,
+       "royalty_bp": 1000,
+       "commission": 225,
+       "royalty": 427,
+       "workshop": 3848,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      }
+     ]
+    }
+   },
+   "S3": {
+    "sale_id": "S3",
+    "recipient": "展点甲",
+    "period": 3,
+    "total_received": 8000,
+    "total_list": 8000,
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 2,
+      "handover_id": "H1",
+      "list_price": 8000,
+      "allocated": 8000,
+      "author": "作者C",
+      "commission_bp": 5000,
+      "royalty_bp": 0,
+      "commission": 4000,
+      "royalty": 0,
+      "workshop": 4000,
+      "status": "sold",
+      "refund_id": null,
+      "statement_id": "ST3"
+     }
+    ],
+    "totals": {
+     "allocated": 8000,
+     "commission": 4000,
+     "royalty": 0,
+     "workshop": 4000
+    },
+    "seq": 13,
+    "request": {
+     "recipient": "展点甲",
+     "total_received": 8000,
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "list_price": 8000
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "sale_id": "S3",
+     "recipient": "展点甲",
+     "period": 3,
+     "count": 1,
+     "total_received": 8000,
+     "total_list": 8000,
+     "totals": {
+      "allocated": 8000,
+      "commission": 4000,
+      "royalty": 0,
+      "workshop": 4000
+     },
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "list_price": 8000,
+       "allocated": 8000,
+       "author": "作者C",
+       "commission_bp": 5000,
+       "royalty_bp": 0,
+       "commission": 4000,
+       "royalty": 0,
+       "workshop": 4000,
+       "status": "sold",
+       "refund_id": null,
+       "statement_id": null
+      }
+     ]
+    }
+   }
+  },
+  "refunds": {
+   "RF1": {
+    "refund_id": "RF1",
+    "sale_id": "S1",
+    "recipient": "展点甲",
+    "period": 1,
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 2,
+      "handover_id": "H1",
+      "author": "作者A",
+      "allocated": 6667,
+      "commission": 666,
+      "royalty": 1200,
+      "workshop": 4801,
+      "settled_statement_id": null
+     }
+    ],
+    "total": 6667,
+    "seq": 7,
+    "request": {
+     "sale_id": "S1",
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 2
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "refund_id": "RF1",
+     "sale_id": "S1",
+     "recipient": "展点甲",
+     "period": 1,
+     "count": 1,
+     "total": 6667,
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "author": "作者A",
+       "allocated": 6667,
+       "commission": 666,
+       "royalty": 1200,
+       "workshop": 4801,
+       "settled_statement_id": null
+      }
+     ]
+    }
+   },
+   "RF2": {
+    "refund_id": "RF2",
+    "sale_id": "S1",
+    "recipient": "展点甲",
+    "period": 3,
+    "items": [
+     {
+      "order_id": "O1",
+      "copy_no": 1,
+      "handover_id": "H1",
+      "author": "作者A",
+      "allocated": 10000,
+      "commission": 1000,
+      "royalty": 1800,
+      "workshop": 7200,
+      "settled_statement_id": "ST2"
+     }
+    ],
+    "total": 10000,
+    "seq": 12,
+    "request": {
+     "sale_id": "S1",
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1
+      }
+     ]
+    },
+    "result": {
+     "accepted": true,
+     "refund_id": "RF2",
+     "sale_id": "S1",
+     "recipient": "展点甲",
+     "period": 3,
+     "count": 1,
+     "total": 10000,
+     "items": [
+      {
+       "order_id": "O1",
+       "copy_no": 1,
+       "handover_id": "H1",
+       "author": "作者A",
+       "allocated": 10000,
+       "commission": 1000,
+       "royalty": 1800,
+       "workshop": 7200,
+       "settled_statement_id": "ST2"
+      }
+     ]
+    }
+   }
+  },
+  "statements": {
+   "ST1": {
+    "statement_id": "ST1",
+    "period": 1,
+    "entries": [
+     {
+      "kind": "sale",
+      "sale_id": "S2",
+      "order_id": "O2",
+      "copy_no": 1,
+      "handover_id": "H2",
+      "recipient": "展点乙",
+      "author": "作者B",
+      "gross": 4500,
+      "commission": 225,
+      "royalty": 427,
+      "workshop": 3848
+     },
+     {
+      "kind": "sale",
+      "sale_id": "S2",
+      "order_id": "O2",
+      "copy_no": 2,
+      "handover_id": "H2",
+      "recipient": "展点乙",
+      "author": "作者B",
+      "gross": 4500,
+      "commission": 225,
+      "royalty": 427,
+      "workshop": 3848
+     }
+    ],
+    "totals": {
+     "gross": 9000,
+     "commission": 450,
+     "royalty": 854,
+     "workshop": 7696
+    },
+    "parties": {
+     "recipients": {
+      "展点乙": {
+       "gross": 9000,
+       "commission": 450
+      }
+     },
+     "authors": {
+      "作者B": {
+       "gross": 9000,
+       "royalty": 854
+      }
+     },
+     "workshop": {
+      "gross": 9000,
+      "share": 7696
+     }
+    },
+    "seq": 8,
+    "request": {
+     "period": 1
+    },
+    "result": {
+     "statement_id": "ST1",
+     "period": 1,
+     "sales_count": 2,
+     "reversals_count": 0,
+     "entries": [
+      {
+       "kind": "sale",
+       "sale_id": "S2",
+       "order_id": "O2",
+       "copy_no": 1,
+       "handover_id": "H2",
+       "recipient": "展点乙",
+       "author": "作者B",
+       "gross": 4500,
+       "commission": 225,
+       "royalty": 427,
+       "workshop": 3848
+      },
+      {
+       "kind": "sale",
+       "sale_id": "S2",
+       "order_id": "O2",
+       "copy_no": 2,
+       "handover_id": "H2",
+       "recipient": "展点乙",
+       "author": "作者B",
+       "gross": 4500,
+       "commission": 225,
+       "royalty": 427,
+       "workshop": 3848
+      }
+     ],
+     "totals": {
+      "gross": 9000,
+      "commission": 450,
+      "royalty": 854,
+      "workshop": 7696
+     },
+     "parties": {
+      "recipients": {
+       "展点乙": {
+        "gross": 9000,
+        "commission": 450
+       }
+      },
+      "authors": {
+       "作者B": {
+        "gross": 9000,
+        "royalty": 854
+       }
+      },
+      "workshop": {
+       "gross": 9000,
+       "share": 7696
+      }
+     },
+     "seq": 8
+    }
+   },
+   "ST2": {
+    "statement_id": "ST2",
+    "period": 2,
+    "entries": [
+     {
+      "kind": "sale",
+      "sale_id": "S1",
+      "order_id": "O1",
+      "copy_no": 1,
+      "handover_id": "H1",
+      "recipient": "展点甲",
+      "author": "作者A",
+      "gross": 10000,
+      "commission": 1000,
+      "royalty": 1800,
+      "workshop": 7200
+     },
+     {
+      "kind": "sale",
+      "sale_id": "S1",
+      "order_id": "O1",
+      "copy_no": 3,
+      "handover_id": "H1",
+      "recipient": "展点甲",
+      "author": "作者A",
+      "gross": 8333,
+      "commission": 833,
+      "royalty": 1500,
+      "workshop": 6000
+     }
+    ],
+    "totals": {
+     "gross": 18333,
+     "commission": 1833,
+     "royalty": 3300,
+     "workshop": 13200
+    },
+    "parties": {
+     "recipients": {
+      "展点甲": {
+       "gross": 18333,
+       "commission": 1833
+      }
+     },
+     "authors": {
+      "作者A": {
+       "gross": 18333,
+       "royalty": 3300
+      }
+     },
+     "workshop": {
+      "gross": 18333,
+      "share": 13200
+     }
+    },
+    "seq": 9,
+    "request": {
+     "period": null
+    },
+    "result": {
+     "statement_id": "ST2",
+     "period": 2,
+     "sales_count": 2,
+     "reversals_count": 0,
+     "entries": [
+      {
+       "kind": "sale",
+       "sale_id": "S1",
+       "order_id": "O1",
+       "copy_no": 1,
+       "handover_id": "H1",
+       "recipient": "展点甲",
+       "author": "作者A",
+       "gross": 10000,
+       "commission": 1000,
+       "royalty": 1800,
+       "workshop": 7200
+      },
+      {
+       "kind": "sale",
+       "sale_id": "S1",
+       "order_id": "O1",
+       "copy_no": 3,
+       "handover_id": "H1",
+       "recipient": "展点甲",
+       "author": "作者A",
+       "gross": 8333,
+       "commission": 833,
+       "royalty": 1500,
+       "workshop": 6000
+      }
+     ],
+     "totals": {
+      "gross": 18333,
+      "commission": 1833,
+      "royalty": 3300,
+      "workshop": 13200
+     },
+     "parties": {
+      "recipients": {
+       "展点甲": {
+        "gross": 18333,
+        "commission": 1833
+       }
+      },
+      "authors": {
+       "作者A": {
+        "gross": 18333,
+        "royalty": 3300
+       }
+      },
+      "workshop": {
+       "gross": 18333,
+       "share": 13200
+      }
+     },
+     "seq": 9
+    }
+   },
+   "ST3": {
+    "statement_id": "ST3",
+    "period": 3,
+    "entries": [
+     {
+      "kind": "sale",
+      "sale_id": "S3",
+      "order_id": "O1",
+      "copy_no": 2,
+      "handover_id": "H1",
+      "recipient": "展点甲",
+      "author": "作者C",
+      "gross": 8000,
+      "commission": 4000,
+      "royalty": 0,
+      "workshop": 4000
+     },
+     {
+      "kind": "reversal",
+      "refund_id": "RF2",
+      "sale_id": "S1",
+      "order_id": "O1",
+      "copy_no": 1,
+      "handover_id": "H1",
+      "recipient": "展点甲",
+      "author": "作者A",
+      "original_statement_id": "ST2",
+      "gross": -10000,
+      "commission": -1000,
+      "royalty": -1800,
+      "workshop": -7200
+     }
+    ],
+    "totals": {
+     "gross": -2000,
+     "commission": 3000,
+     "royalty": -1800,
+     "workshop": -3200
+    },
+    "parties": {
+     "recipients": {
+      "展点甲": {
+       "gross": -2000,
+       "commission": 3000
+      }
+     },
+     "authors": {
+      "作者C": {
+       "gross": 8000,
+       "royalty": 0
+      },
+      "作者A": {
+       "gross": -10000,
+       "royalty": -1800
+      }
+     },
+     "workshop": {
+      "gross": -2000,
+      "share": -3200
+     }
+    },
+    "seq": 14,
+    "request": {
+     "period": null
+    },
+    "result": {
+     "statement_id": "ST3",
+     "period": 3,
+     "sales_count": 1,
+     "reversals_count": 1,
+     "entries": [
+      {
+       "kind": "sale",
+       "sale_id": "S3",
+       "order_id": "O1",
+       "copy_no": 2,
+       "handover_id": "H1",
+       "recipient": "展点甲",
+       "author": "作者C",
+       "gross": 8000,
+       "commission": 4000,
+       "royalty": 0,
+       "workshop": 4000
+      },
+      {
+       "kind": "reversal",
+       "refund_id": "RF2",
+       "sale_id": "S1",
+       "order_id": "O1",
+       "copy_no": 1,
+       "handover_id": "H1",
+       "recipient": "展点甲",
+       "author": "作者A",
+       "original_statement_id": "ST2",
+       "gross": -10000,
+       "commission": -1000,
+       "royalty": -1800,
+       "workshop": -7200
+      }
+     ],
+     "totals": {
+      "gross": -2000,
+      "commission": 3000,
+      "royalty": -1800,
+      "workshop": -3200
+     },
+     "parties": {
+      "recipients": {
+       "展点甲": {
+        "gross": -2000,
+        "commission": 3000
+       }
+      },
+      "authors": {
+       "作者C": {
+        "gross": 8000,
+        "royalty": 0
+       },
+       "作者A": {
+        "gross": -10000,
+        "royalty": -1800
+       }
+      },
+      "workshop": {
+       "gross": -2000,
+       "share": -3200
+      }
+     },
+     "seq": 14
+    }
+   }
+  }
+ }
+}

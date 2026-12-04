@@ -688,5 +688,14 @@
     "seq": 10
    }
   }
+ },
+ "consignment": {
+  "seq": 0,
+  "period": 1,
+  "point_terms": {},
+  "order_terms": {},
+  "sales": {},
+  "refunds": {},
+  "statements": {}
  }
 }
